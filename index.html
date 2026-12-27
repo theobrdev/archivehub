@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive de ArchiveHub</title>
+<style>
+  :root{--fundo:#0d0f12;--caixa:#161a20;--borda:#2b323c;--texto:#e4e1d8;--fraco:#949cab;--amarelo:#f2c230;--vermelho:#e0483e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--fundo);color:var(--texto);font:16px/1.6 Verdana,Geneva,sans-serif;padding:0 16px 48px}
+  .wrap{max-width:880px;margin:0 auto}
+  header{padding:40px 0 24px;border-bottom:3px solid var(--amarelo);text-align:center}
+  h1,h2,.selo{font-family:"Courier New",monospace}
+  h1{font-size:clamp(1.8rem,6vw,3rem);color:var(--amarelo);line-height:1.15}
+  header p{color:var(--fraco)}
+  a{color:var(--amarelo)}
+  .historia{background:var(--caixa);border:1px solid var(--borda);border-left:5px solid var(--vermelho);padding:20px;margin:28px 0}
+  .historia h2{font-size:1.2rem;color:var(--vermelho);margin-bottom:8px}
+  .historia p+p{margin-top:10px}
+  #busca{width:100%;padding:12px;background:var(--caixa);color:var(--texto);border:1px solid var(--borda);font:inherit;margin-bottom:24px}
+  article{background:var(--caixa);border:1px solid var(--borda);margin-bottom:32px;padding:16px}
+  article h2{font-size:1.25rem;margin-bottom:4px;overflow-wrap:anywhere}
+  .selo{color:var(--amarelo);font-size:.85rem}
+  .tela{position:relative;background:#000;aspect-ratio:16/9;margin:12px 0}
+  .tela video,.tela iframe{width:100%;height:100%;border:0;display:block;object-fit:contain}
+  .aviso{display:none;color:var(--vermelho);font-size:.85rem;margin-bottom:8px}
+  .botoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .botoes a,.botoes button{font:inherit;font-size:.85rem;padding:8px 12px;border:1px solid var(--amarelo);background:transparent;color:var(--amarelo);text-decoration:none;cursor:pointer}
+  .botoes a:hover,.botoes button:hover{background:var(--amarelo);color:#000}
+  dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:.85rem}
+  dt{color:var(--fraco)}
+  dd{overflow-wrap:anywhere}
+  details{margin-top:14px}
+  summary{cursor:pointer;color:var(--amarelo)}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--fundo);border:1px dashed var(--borda);padding:12px;margin-top:8px;font-size:.85rem}
+  #nada{display:none;text-align:center;color:var(--fraco)}
+  footer{border-top:1px solid var(--borda);padding-top:20px;text-align:center;color:var(--fraco);font-size:.85rem}
+  @media(max-width:520px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Archive de ArchiveHub</h1>
+    <p>Preservação de Lost Media Brasil</p>
+  </header>
+
+  <section class="historia">
+    <h2>A história</h2>
+    <p>Um homem chamado <strong>ArchiveHub</strong> arquivava vários vídeos perdidos, as famosas <em>lost medias</em> (como o Hater Sincero).</p>
+    <p>Até que um troll o derrubou com strikes. A única coisa que sobrou foi o <a href="https://odysee.com/@ArchiveHubBR:e" target="_blank" rel="noopener">Odysee dele</a>.</p>
+    <p>Este site é um reupload das lost medias que ele encontrou, para que elas não sumam de novo.</p>
+  </section>
+
+  <input id="busca" type="search" placeholder="Pesquisar no arquivo..." aria-label="Pesquisar no arquivo">
+  <main id="lista"></main>
+  <p id="nada">Nenhum vídeo encontrado.</p>
+  <noscript><p>Ative o JavaScript para ver o arquivo.</p></noscript>
+
+  <footer>
+    <p>Arquivista original: <strong>ArchiveHubBR</strong></p>
+    <p>Projeto: ArchiveHub Archive. Salve uma cópia, repasse, não deixe sumir.</p>
+  </footer>
+</div>
+
+<script>
+// Pastas ao lado do index.html (mude aqui se os nomes forem outros)
+const PASTA_VIDEOS = "videos/";
+const PASTA_THUMBS = "thumbnails/";
+
+// Para adicionar um vídeo, copie um bloco { ... } e preencha. Campo vazio aparece como "Desconhecido".
+const VIDEOS = [
+  {
+    arquivo: "The Wyndales Lost Media 2",
+    titulo: "", canal: "", data: "", status: "",
+    youtube: "Dl0GreYeTmY",
+    odysee: "@ArchiveHubBR:e/the-wyndales-lost-media-2:0",
+    descricao: `@Lucasnauta
+
+VÊ ISSO PRFV
+...
+https://www.youtube.com/watch?v=Dl0GreYeTmY`,
+    notas: "Encontrado por ArchiveHubBR. Sem cortes."
+  },
+  {
+    arquivo: "The Wyndales Lost Media",
+    titulo: "", canal: "", data: "", status: "",
+    youtube: "t-rL2M5tN0k",
+    odysee: "@ArchiveHubBR:e/the-wyndales-lost-media:3",
+    descricao: `This a Cartoon by the Ladybug Studio™ in October 22, 2011, Ladybug Studio™ is a russian Cartoon Company #lostmedia
+
+@Lucasnauta
+
+VÊ ISSO PRFV
+...
+https://www.youtube.com/watch?v=t-rL2M5tN0k`,
+    notas: "Encontrado por ArchiveHubBR. Sem cortes."
+  },
+  {
+    arquivo: "PELÉ VS MARADONA Galo Frito Saved Video",
+    titulo: "PELÉ VS MARADONA", canal: "Galo Frito", data: "29 de junho de 2013", status: "",
+    youtube: "3WdAKvKOUFU",
+    odysee: "@ArchiveHubBR:e/pel%C3%A9-vs-maradona-galo-frito-saved-video:3",
+    descricao: `Galo Frito
+VEJA AGORA NOSSA NOVELA: "CUSCUZES APAIXONADOS - CAP.01"
+--~--
+DOWNLOAD DO MP3
+
+Agradecimento:
+@johnveejones
+
+Produção musical: Giba Moojen
+
+Gostou do vídeo? Clique em gostei e adicione aos seus favoritos!`,
+    notas: "Encontrado por ArchiveHubBR. Sem cortes."
+  }
+];
+
+function el(tag, texto, classe) {
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+
+function link(texto, url) {
+  const a = el("a", texto);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+}
+
+const lista = document.getElementById("lista");
+
+VIDEOS.forEach((v, i) => {
+  const card = el("article");
+  const caminho = PASTA_VIDEOS + encodeURIComponent(v.arquivo + ".mp4");
+
+  card.append(
+    el("span", "[VÍDEO " + String(i + 1).padStart(2, "0") + "]", "selo"),
+    el("h2", v.titulo || v.arquivo)
+  );
+
+  const tela = el("div", "", "tela");
+  const video = el("video");
+  video.controls = true;
+  video.preload = "metadata";
+  video.poster = PASTA_THUMBS + encodeURIComponent(v.arquivo + ".webp");
+  video.src = caminho;
+  tela.append(video);
+
+  const aviso = el("p", "Arquivo local não encontrado. Use o botão para assistir pelo Odysee.", "aviso");
+  video.addEventListener("error", () => aviso.style.display = "block");
+
+  const botoes = el("div", "", "botoes");
+  const assistir = el("button", "Assistir pelo Odysee");
+  assistir.type = "button";
+  assistir.addEventListener("click", () => {
+    const frame = el("iframe");
+    frame.src = "https://odysee.com/$/embed/" + v.odysee;
+    frame.allowFullscreen = true;
+    frame.title = v.titulo || v.arquivo;
+    tela.replaceChildren(frame);
+    aviso.style.display = "none";
+    assistir.remove();
+  });
+
+  const baixar = link("Baixar MP4", caminho);
+  baixar.removeAttribute("target");
+  baixar.download = v.arquivo + ".mp4";
+
+  botoes.append(assistir, baixar, link("Abrir no Odysee", "https://odysee.com/" + v.odysee));
+
+  const dados = el("dl");
+  const yt = el("dd");
+  const urlYt = "https://www.youtube.com/watch?v=" + v.youtube;
+  yt.append(link(v.youtube, urlYt));
+
+  [
+    ["Nome do arquivo", v.arquivo + ".mp4"],
+    ["Título original", v.titulo],
+    ["Canal original", v.canal],
+    ["Publicação original", v.data],
+    ["Status original", v.status]
+  ].forEach(([nome, valor]) => dados.append(el("dt", nome), el("dd", valor || "Desconhecido")));
+  dados.append(el("dt", "ID no YouTube"), yt, el("dt", "Notas de preservação"), el("dd", v.notas));
+
+  const det = el("details");
+  det.append(el("summary", "Descrição original"), el("pre", v.descricao));
+
+  card.append(tela, aviso, botoes, dados, det);
+  card.dataset.busca = [v.arquivo, v.titulo, v.canal, v.youtube, v.descricao].join(" ").toLowerCase();
+  lista.append(card);
+});
+
+document.getElementById("busca").addEventListener("input", e => {
+  const termo = e.target.value.trim().toLowerCase();
+  let visiveis = 0;
+  lista.querySelectorAll("article").forEach(card => {
+    const mostra = card.dataset.busca.includes(termo);
+    card.hidden = !mostra;
+    if (mostra) visiveis++;
+  });
+  document.getElementById("nada").style.display = visiveis ? "none" : "block";
+});
+</script>
+</body>
+</html>
