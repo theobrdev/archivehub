@@ -222,7 +222,11 @@ VIDEOS.forEach((v, i) => {
   tela.append(video);
 
   const aviso = el("p", "Não foi possível tocar o arquivo local." + (v.odysee ? " Use o botão para assistir pelo Odysee." : ""), "aviso");
-  video.addEventListener("error", () => aviso.style.display = "block");
+  video.addEventListener("error", () => {
+    // sem arquivo local: carrega o player do Odysee sozinho
+    if (v.odysee) assistir.click();
+    else aviso.style.display = "block";
+  });
 
   const botoes = el("div", "", "botoes");
   const assistir = el("button", "Assistir pelo Odysee");
